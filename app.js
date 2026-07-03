@@ -181,6 +181,18 @@ function saveState() {
 
 // Inicializar elementos do DOM ao carregar a página
 window.addEventListener("DOMContentLoaded", () => {
+    // Verificar se o acesso é de administrador pelo parâmetro URL (?admin=true)
+    const urlParams = new URLSearchParams(window.location.search);
+    const isAdmin = urlParams.get('admin') === 'true';
+
+    if (isAdmin) {
+        document.body.classList.add("admin-mode-active");
+    } else {
+        document.body.classList.remove("admin-mode-active");
+        // Forçar visualização do cliente caso acesse pelo link padrão
+        switchMode('client');
+    }
+
     // Configurar data atual no admin
     const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
     document.getElementById("adminCurrentDate").innerText = new Date().toLocaleDateString('pt-BR', dateOptions);

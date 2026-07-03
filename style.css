@@ -152,12 +152,16 @@ button {
     background-color: rgba(17, 17, 17, 0.95);
     backdrop-filter: blur(10px);
     z-index: 1000;
-    display: flex;
+    display: none;
     justify-content: space-between;
     align-items: center;
     padding: 0 2rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     color: #FFFFFF;
+}
+
+body.admin-mode-active .global-mode-bar {
+    display: flex;
 }
 
 .pulse-indicator {
@@ -227,6 +231,10 @@ button {
 
 /* Espaçador para o topo fixado */
 body {
+    padding-top: 0px;
+}
+
+body.admin-mode-active {
     padding-top: 50px;
 }
 
@@ -276,9 +284,13 @@ body {
     background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
     position: sticky;
-    top: 50px;
+    top: 0px;
     z-index: 900;
     box-shadow: var(--shadow-sm);
+}
+
+body.admin-mode-active .store-header {
+    top: 50px;
 }
 
 .header-container {
@@ -754,6 +766,11 @@ body {
 .admin-access-link {
     color: var(--accent-gold);
     font-weight: 600;
+    display: none;
+}
+
+body.admin-mode-active .admin-access-link {
+    display: inline-block;
 }
 
 .admin-access-link:hover {
