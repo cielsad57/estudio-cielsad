@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Estúdio Cielsad - Moda Casual Elegante & Alfaiataria Moderna. Calças pantalona, blazers e coletes premium.">
+    <title>Estúdio Cielsad | Moda & Alfaiataria Moderna</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- BARRA GLOBAL DE ALTERNÂNCIA DE MODOS (ADMIN / CLIENTE) -->
+    <div class="global-mode-bar" id="globalModeBar">
+        <div class="mode-status">
+            <span class="pulse-indicator"></span>
+            <span id="currentModeLabel">Visualização: <strong>Modo Cliente (Loja)</strong></span>
+        </div>
+        <div class="mode-buttons">
+            <button class="mode-btn active" id="btnModeClient" onclick="switchMode('client')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                Ver Loja (Cliente)
+            </button>
+            <button class="mode-btn" id="btnModeAdmin" onclick="switchMode('admin')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="9" y1="9" x2="21" y2="9"></line><line x1="9" y1="15" x2="21" y2="15"></line></svg>
+                Painel Admin
+                <span class="badge badge-danger" id="adminPendingBadge" style="display: none;">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- NOTIFICAÇÃO FLUTUANTE (TOAST) -->
+    <div id="toastNotification" class="toast"></div>
+
+    <!-- ==================== MODO CLIENTE (STOREFRONT) ==================== -->
+    <main id="clientView" class="view-active">
+        <!-- HEADER DA LOJA -->
+        <header class="store-header">
+            <div class="header-container">
+                <div class="store-logo">
+                    <h1>Estúdio Cielsad</h1>
+                    <span>ALFAIATARIA CASUAL</span>
+                </div>
+                <nav class="store-nav">
+                    <a href="#home" class="nav-link active">Início</a>
+                    <a href="#produtos" class="nav-link">Coleção</a>
+                    <a href="#sobre" class="nav-link">A Marca</a>
+                </nav>
+                <div class="header-actions">
+                    <button class="cart-trigger" onclick="toggleCart(true)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO BANNER -->
+        <section class="hero-banner" id="home">
+            <div class="hero-content">
+                <span class="hero-tagline">Coleção Essencial</span>
+                <h2>Alfaiataria que abraça a sua rotina</h2>
+                <p>Peças fluidas, confortáveis e elegantes criadas para transitar perfeitamente do trabalho ao lazer. Tecido duna premium que não amassa.</p>
+                <a href="#produtos" class="btn-primary">Ver Coleção</a>
+            </div>
+        </section>
+
+        <!-- DIFERENCIAIS DA MARCA -->
+        <section class="features-highlights">
+            <div class="container grid-3">
+                <div class="feat-card">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <h3>Tecidos Sem Rugas</h3>
+                    <p>Foco em tecidos como o Duna Premium, que não precisam ser passados.</p>
+                </div>
+                <div class="feat-card">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                    <h3>Modelagem Conforto</h3>
+                    <p>Cinturas elásticas e cortes fluidos que valorizam o corpo com conforto total.</p>
+                </div>
+                <div class="feat-card">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                    <h3>Envio Nacional Rápido</h3>
+                    <p>Envio rastreado direto de polos industriais brasileiros.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID DE PRODUTOS -->
+        <section class="products-section" id="produtos">
+            <div class="container">
+                <h2 class="section-title">Nossas Peças Curingas</h2>
+                <div class="products-grid" id="storeProductsGrid">
+                    <!-- Gerado dinamicamente no app.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SOBRE A MARCA -->
+        <section class="about-section" id="sobre">
+            <div class="container grid-2">
+                <div class="about-text">
+                    <span class="section-subtitle font-playfair">Nossa Essência</span>
+                    <h2>Elegância Prática para a Mulher Moderna</h2>
+                    <p>O Estúdio Cielsad nasceu do desejo de unir a sofisticação da alfaiataria com a praticidade da rotina urbana. Nossas peças são selecionadas a dedo para garantir caimento impecável, tecidos resistentes e versatilidade total.</p>
+                    <p>Trabalhamos com confecções nacionais selecionadas nos principais polos de moda do Brasil, reduzindo o tempo de entrega e mantendo preços acessíveis sem abrir mão da qualidade.</p>
+                </div>
+                <div class="about-stats-box">
+                    <div class="stat-card">
+                        <h4>Duna Premium</h4>
+                        <p>Tecido que não amassa e não encolhe</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>M ao GG</h4>
+                        <p>Grade completa que valoriza curvas</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>+5.000</h4>
+                        <p>Clientes satisfeitas em todo o Brasil</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER CLIENTE -->
+        <footer class="store-footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <h3>Estúdio Cielsad</h3>
+                        <p>Moda elegante e descomplicada para o seu dia a dia.</p>
+                    </div>
+                    <div class="footer-links">
+                        <h4>Coleções</h4>
+                        <ul>
+                            <li><a href="#produtos">Calças</a></li>
+                            <li><a href="#produtos">Blazers</a></li>
+                            <li><a href="#produtos">Coletes</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-support">
+                        <h4>Suporte</h4>
+                        <ul>
+                            <li><a href="#" onclick="alert('Simulador de links de suporte da loja.')">Políticas de Envio</a></li>
+                            <li><a href="#" onclick="alert('Simulador de links de suporte da loja.')">Trocas & Devoluções</a></li>
+                            <li><a href="#" onclick="alert('Simulador de links de suporte da loja.')">Falar Conosco</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2026 Estúdio Cielsad. Todos os direitos reservados (Simulador Dropshipping).</p>
+                    <a href="#globalModeBar" class="admin-access-link" onclick="switchMode('admin')">Acessar Painel do Administrador &rarr;</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- DRAWER DO CARRINHO LATERAL -->
+        <div class="cart-drawer-overlay" id="cartDrawerOverlay" onclick="toggleCart(false)"></div>
+        <div class="cart-drawer" id="cartDrawer">
+            <div class="cart-drawer-header">
+                <h2>Seu Carrinho</h2>
+                <button class="close-btn" onclick="toggleCart(false)">&times;</button>
+            </div>
+            <div class="cart-drawer-body" id="cartItemsList">
+                <!-- Itens adicionados dinamicamente -->
+            </div>
+            <div class="cart-drawer-footer" id="cartDrawerFooter">
+                <div class="cart-summary-line">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">R$ 0,00</span>
+                </div>
+                <div class="cart-shipping-calc">
+                    <label for="shippingCep">Calcular Frete (CEP):</label>
+                    <div class="shipping-input-group">
+                        <input type="text" id="shippingCep" placeholder="00000-000" maxlength="9">
+                        <button class="btn-calc" onclick="calculateShipping()">Calcular</button>
+                    </div>
+                    <span id="shippingValueResult" class="shipping-value-msg"></span>
+                </div>
+                <div class="cart-summary-line total">
+                    <span>Total</span>
+                    <span id="cartTotal">R$ 0,00</span>
+                </div>
+                <button class="btn-checkout" onclick="openCheckoutModal()">Finalizar Compra</button>
+            </div>
+        </div>
+
+        <!-- MODAL DE DETALHES DO PRODUTO -->
+        <div class="modal-overlay" id="productModal" onclick="closeProductModal(event)">
+            <div class="modal-content product-detail-modal">
+                <button class="modal-close" onclick="toggleModal('productModal', false)">&times;</button>
+                <div class="product-modal-grid" id="productModalContent">
+                    <!-- Inserido dinamicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL DE CHECKOUT -->
+        <div class="modal-overlay" id="checkoutModal" onclick="closeCheckoutModal(event)">
+            <div class="modal-content checkout-modal-content">
+                <button class="modal-close" onclick="toggleModal('checkoutModal', false)">&times;</button>
+                <div class="checkout-header">
+                    <h2>Finalizar sua Compra</h2>
+                    <div class="checkout-steps">
+                        <span class="step active" id="stepIndicator1">1. Dados</span>
+                        <span class="step" id="stepIndicator2">2. Pagamento</span>
+                        <span class="step" id="stepIndicator3">3. Sucesso</span>
+                    </div>
+                </div>
+
+                <!-- ETAPA 1: DADOS CLIENTE -->
+                <div class="checkout-step-panel active" id="checkoutStep1">
+                    <form id="formCheckoutDetails" onsubmit="handleCheckoutStep1(event)">
+                        <h3>Dados Pessoais & Entrega</h3>
+                        <div class="form-grid">
+                            <div class="form-group col-full">
+                                <label for="custName">Nome Completo *</label>
+                                <input type="text" id="custName" required placeholder="Ex: Mariana Silva Souza">
+                            </div>
+                            <div class="form-group col-half">
+                                <label for="custEmail">E-mail *</label>
+                                <input type="email" id="custEmail" required placeholder="Ex: mariana@email.com">
+                            </div>
+                            <div class="form-group col-half">
+                                <label for="custPhone">WhatsApp / Celular *</label>
+                                <input type="tel" id="custPhone" required placeholder="Ex: (11) 99999-9999">
+                            </div>
+                            <div class="form-group col-half">
+                                <label for="custCep">CEP *</label>
+                                <input type="text" id="custCep" required placeholder="Ex: 01311-200" maxlength="9">
+                            </div>
+                            <div class="form-group col-half">
+                                <label for="custCity">Cidade / UF *</label>
+                                <input type="text" id="custCity" required placeholder="Ex: São Paulo - SP">
+                            </div>
+                            <div class="form-group col-street">
+                                <label for="custStreet">Endereço de Entrega *</label>
+                                <input type="text" id="custStreet" required placeholder="Ex: Avenida Paulista">
+                            </div>
+                            <div class="form-group col-num">
+                                <label for="custNumber">Número *</label>
+                                <input type="text" id="custNumber" required placeholder="Ex: 1000">
+                            </div>
+                            <div class="form-group col-full">
+                                <label for="custComplement">Complemento (Opcional)</label>
+                                <input type="text" id="custComplement" placeholder="Ex: Apto 42 Bloco B">
+                            </div>
+                        </div>
+                        <div class="checkout-footer-buttons">
+                            <button type="button" class="btn-outline" onclick="toggleModal('checkoutModal', false)">Cancelar</button>
+                            <button type="submit" class="btn-primary">Avançar para Pagamento</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ETAPA 2: FORMAS DE PAGAMENTO -->
+                <div class="checkout-step-panel" id="checkoutStep2">
+                    <h3>Escolha o Meio de Pagamento</h3>
+                    <div class="payment-tabs">
+                        <button class="payment-tab active" id="tabPix" onclick="switchPaymentMethod('pix')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 12h3v8h14v-8h3L12 2z"></path></svg>
+                            Pix (Aprovação Imediata)
+                        </button>
+                        <button class="payment-tab" id="tabCard" onclick="switchPaymentMethod('card')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                            Cartão de Crédito
+                        </button>
+                    </div>
+
+                    <!-- DETALHES DO PIX -->
+                    <div class="payment-details-panel active" id="paymentDetailsPix">
+                        <div class="pix-instructions">
+                            <div class="qr-code-placeholder">
+                                <!-- Desenho simulando QR Code -->
+                                <svg width="120" height="120" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3 3h6v6H3V3zm2 2v2h2V5H5zm8-2h6v6h-6V3zm2 2v2h2V5h-2zM3 13h6v6H3v-6zm2 2v2h2v-2H5zm13-2h3v3h-3v-3zm3 3h-3v3h3v-3zM13 13h3v3h-3v-3zm0 3h3v3h-3v-3zm3-3h3v3h-3v-3zm-3 6h6v1h-6v-1zm4-12h1v1h-1V7zm-2 2h1v1h-1V9zm-5 5h1v1H8v-1zm2 1h1v1h-1v-1zm-1-3h1v1h-1v-1zm-2 2h1v1H6v-1z"/>
+                                </svg>
+                                <span>QR Code Simulado</span>
+                            </div>
+                            <div class="pix-text-copy">
+                                <p>Pague no Pix com desconto especial e processamento automático do seu pedido de dropshipping.</p>
+                                <div class="copy-input-group">
+                                    <input type="text" readonly id="pixCodeString" value="00020101021226850014br.gov.bcb.pix2563estudiocielsaddropshippingpixchaveautomatica">
+                                    <button class="btn-copy" onclick="copyPixCode()">Copiar Código</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="checkout-footer-buttons">
+                            <button type="button" class="btn-outline" onclick="goBackToStep1()">Voltar</button>
+                            <button type="button" class="btn-primary" onclick="completePurchase('Pix')">Confirmar Pagamento Simulado</button>
+                        </div>
+                    </div>
+
+                    <!-- DETALHES DO CARTÃO -->
+                    <div class="payment-details-panel" id="paymentDetailsCard">
+                        <form id="formCardPayment" onsubmit="handleCardPayment(event)">
+                            <div class="form-grid">
+                                <div class="form-group col-full">
+                                    <label for="cardNum">Número do Cartão *</label>
+                                    <input type="text" id="cardNum" required placeholder="0000 0000 0000 0000" maxlength="19">
+                                </div>
+                                <div class="form-group col-full">
+                                    <label for="cardName">Nome Impresso no Cartão *</label>
+                                    <input type="text" id="cardName" required placeholder="Como no cartão (ex: MARIANA S SOUZA)">
+                                </div>
+                                <div class="form-group col-half">
+                                    <label for="cardExpiry">Validade *</label>
+                                    <input type="text" id="cardExpiry" required placeholder="MM/AA" maxlength="5">
+                                </div>
+                                <div class="form-group col-half">
+                                    <label for="cardCvv">CVC/CVV *</label>
+                                    <input type="text" id="cardCvv" required placeholder="123" maxlength="4">
+                                </div>
+                                <div class="form-group col-full">
+                                    <label for="cardInstallments">Parcelamento *</label>
+                                    <select id="cardInstallments" required>
+                                        <option value="1">1x sem juros</option>
+                                        <option value="2">2x sem juros</option>
+                                        <option value="3">3x sem juros</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="checkout-footer-buttons">
+                                <button type="button" class="btn-outline" onclick="goBackToStep1()">Voltar</button>
+                                <button type="submit" class="btn-primary">Finalizar com Cartão</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ETAPA 3: SUCESSO -->
+                <div class="checkout-step-panel success-panel" id="checkoutStep3">
+                    <div class="success-icon-animation">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="checkmark-svg">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Compra Realizada com Sucesso!</h3>
+                    <p>O pagamento de <strong><span id="successTotalValue">R$ 0,00</span></strong> foi recebido e processado pelo integrador simulado.</p>
+                    <div class="dropshipping-info-alert">
+                        <strong>💡 O que acontece agora?</strong>
+                        <p>No modelo de Dropshipping, este pedido acabou de ser enviado para o seu painel de controle. Acesse o <strong>Painel Admin</strong> no menu superior para processar este pedido na Shopee e concluir o fluxo!</p>
+                    </div>
+                    <button class="btn-primary" onclick="closeAndSwitchToAdmin()">Ir para o Painel Admin</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODO ADMINISTRADOR (DASHBOARD) ==================== -->
+    <main id="adminView" class="view-inactive">
+        <div class="admin-container">
+            <!-- SIDEBAR DO ADMIN -->
+            <aside class="admin-sidebar">
+                <div class="admin-brand">
+                    <h2>Estúdio Cielsad</h2>
+                    <span>Painel de Dropshipping</span>
+                </div>
+                <nav class="admin-nav">
+                    <button class="admin-nav-item active" onclick="switchAdminTab('dashboard')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                        Dashboard Geral
+                    </button>
+                    <button class="admin-nav-item" id="navItemOrders" onclick="switchAdminTab('orders')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        Pedidos Recebidos
+                        <span class="badge badge-danger" id="ordersTabBadge" style="display: none;">0</span>
+                    </button>
+                    <button class="admin-nav-item" onclick="switchAdminTab('products')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        Margens de Lucro
+                    </button>
+                    <button class="admin-nav-item" onclick="switchAdminTab('tiktok')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path><path d="M15 8a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M15 2v10a4 4 0 0 1-4 4H9"></path></svg>
+                        Criativo TikTok
+                    </button>
+                </nav>
+                <div class="admin-simulation-tools">
+                    <h4>Simulador de Negócio</h4>
+                    <p class="sim-desc">Clique nos botões abaixo para simular ações externas de tráfego e vendas no seu funil orgânico de TikTok/Reels.</p>
+                    <button class="btn-simulation" onclick="triggerTrafficSimulation()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 22 22 22"></polygon><path d="M12 17v-4"></path><path d="M12 9v1"></path></svg>
+                        Simular Vídeo Viral (+Visitas)
+                    </button>
+                    <button class="btn-simulation secondary" onclick="simulateRandomOrder()">
+                        + Venda Automática (Pix/Cartão)
+                    </button>
+                </div>
+            </aside>
+
+            <!-- CORPO PRINCIPAL DO ADMIN -->
+            <section class="admin-content">
+                <!-- TABS CONTENT: DASHBOARD -->
+                <div class="admin-tab-panel active" id="adminPanelDashboard">
+                    <div class="admin-panel-header">
+                        <h2>Visão Geral do Negócio</h2>
+                        <span class="date-now" id="adminCurrentDate">3 de Julho de 2026</span>
+                    </div>
+
+                    <!-- CARDS DE METRICAS (KPIs) -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-title">Faturamento Total</span>
+                            <span class="kpi-value" id="kpiRevenue">R$ 0,00</span>
+                            <span class="kpi-subtitle">Vendas brutas geradas</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-title">Custo na Shopee</span>
+                            <span class="kpi-value value-cost" id="kpiCost">R$ 0,00</span>
+                            <span class="kpi-subtitle">Valor pago aos fornecedores</span>
+                        </div>
+                        <div class="kpi-card highlight-profit">
+                            <span class="kpi-title">Lucro Líquido Real</span>
+                            <span class="kpi-value value-profit" id="kpiProfit">R$ 0,00</span>
+                            <span class="kpi-subtitle">Líquido no bolso</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-title">Visitas Totais (TikTok)</span>
+                            <span class="kpi-value" id="kpiVisits">347</span>
+                            <span class="kpi-subtitle" id="kpiConversionRate">Conversão: 1.2%</span>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO DE GRÁFICOS E SIMULAÇÃO -->
+                    <div class="dashboard-details grid-2">
+                        <div class="dashboard-card">
+                            <h3>Faturamento por Origem de Tráfego</h3>
+                            <div class="chart-container">
+                                <!-- Gráfico SVG interativo das fontes de tráfego -->
+                                <svg width="100%" height="200" viewBox="0 0 300 200" class="svg-chart">
+                                    <!-- Círculo de Rosca -->
+                                    <circle cx="90" cy="100" r="60" fill="transparent" stroke="#E5E7EB" stroke-width="25"></circle>
+                                    
+                                    <!-- Fatia 1 (TikTok Orgânico: ~65%) -->
+                                    <circle id="chartPieTiktok" cx="90" cy="100" r="60" fill="transparent" stroke="#D4C3B3" stroke-width="25" stroke-dasharray="377" stroke-dashoffset="131" transform="rotate(-90 90 100)"></circle>
+                                    
+                                    <!-- Fatia 2 (Instagram Reels: ~25%) -->
+                                    <circle id="chartPieInstagram" cx="90" cy="100" r="60" fill="transparent" stroke="#C5A880" stroke-width="25" stroke-dasharray="377" stroke-dashoffset="282" transform="rotate(144 90 100)"></circle>
+                                    
+                                    <!-- Fatia 3 (Direto/Outros: ~10%) -->
+                                    <circle id="chartPieDirect" cx="90" cy="100" r="60" fill="transparent" stroke="#1A1A1A" stroke-width="25" stroke-dasharray="377" stroke-dashoffset="339" transform="rotate(234 90 100)"></circle>
+                                    
+                                    <!-- Legenda do Gráfico -->
+                                    <g transform="translate(180, 50)">
+                                        <rect width="12" height="12" fill="#D4C3B3" rx="2"></rect>
+                                        <text x="20" y="11" font-size="11" font-family="Inter" fill="#1A1A1A">TikTok: <tspan id="legendTiktokPct">65%</tspan></text>
+                                        
+                                        <rect y="25" width="12" height="12" fill="#C5A880" rx="2"></rect>
+                                        <text x="20" y="36" font-size="11" font-family="Inter" fill="#1A1A1A">Instagram: <tspan id="legendInstaPct">25%</tspan></text>
+                                        
+                                        <rect y="50" width="12" height="12" fill="#1A1A1A" rx="2"></rect>
+                                        <text x="20" y="61" font-size="11" font-family="Inter" fill="#1A1A1A">Direto/Outros: <tspan id="legendDirectPct">10%</tspan></text>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <h3>Tendência de Vendas Recentes</h3>
+                            <div class="chart-container">
+                                <!-- Gráfico de Barras SVG -->
+                                <svg width="100%" height="200" viewBox="0 0 300 200" class="svg-chart">
+                                    <line x1="30" y1="160" x2="280" y2="160" stroke="#E5E7EB" stroke-width="2"></line>
+                                    <!-- Grades de Y -->
+                                    <line x1="30" y1="40" x2="280" y2="40" stroke="#F3F4F6" stroke-width="1" stroke-dasharray="4"></line>
+                                    <line x1="30" y1="80" x2="280" y2="80" stroke="#F3F4F6" stroke-width="1" stroke-dasharray="4"></line>
+                                    <line x1="30" y1="120" x2="280" y2="120" stroke="#F3F4F6" stroke-width="1" stroke-dasharray="4"></line>
+
+                                    <!-- Barras -->
+                                    <!-- Dia 1 -->
+                                    <rect x="50" y="120" width="22" height="40" fill="#E5E7EB" rx="3"></rect>
+                                    <text x="61" y="175" font-size="10" text-anchor="middle" font-family="Inter" fill="#6B7280">29/06</text>
+                                    <!-- Dia 2 -->
+                                    <rect x="90" y="90" width="22" height="70" fill="#E5E7EB" rx="3"></rect>
+                                    <text x="101" y="175" font-size="10" text-anchor="middle" font-family="Inter" fill="#6B7280">30/06</text>
+                                    <!-- Dia 3 -->
+                                    <rect x="130" y="130" width="22" height="30" fill="#E5E7EB" rx="3"></rect>
+                                    <text x="141" y="175" font-size="10" text-anchor="middle" font-family="Inter" fill="#6B7280">01/07</text>
+                                    <!-- Dia 4 -->
+                                    <rect x="170" y="60" width="22" height="100" fill="#C5A880" rx="3"></rect>
+                                    <text x="181" y="175" font-size="10" text-anchor="middle" font-family="Inter" fill="#6B7280">02/07</text>
+                                    <!-- Dia 5 (Hoje) -->
+                                    <rect id="todayChartBar" x="210" y="160" width="22" height="0" fill="#D4C3B3" rx="3"></rect>
+                                    <text x="221" y="175" font-size="10" text-anchor="middle" font-family="Inter" fill="#1A1A1A" font-weight="bold">Hoje</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HISTÓRICO DE ANÁLISE DE DROPSHIPPING -->
+                    <div class="dashboard-card" style="margin-top: 1.5rem;">
+                        <h3>O Ciclo do Dropshipping Nacional na Prática</h3>
+                        <div class="dropshipping-flow-steps">
+                            <div class="step-card">
+                                <div class="step-num">1</div>
+                                <h4>Viral Orgânico</h4>
+                                <p>Criação de vídeos curtos no TikTok sobre as peças da loja.</p>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-num">2</div>
+                                <h4>Pedido Pago</h4>
+                                <p>A cliente acessa sua loja através da biografia e compra pelo preço de varejo.</p>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-num">3</div>
+                                <h4>Pedido no Painel</h4>
+                                <p>O pedido aparece no painel admin com todos os dados da cliente salvos.</p>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-num">4</div>
+                                <h4>Fulfillment</h4>
+                                <p>Você compra na Shopee pelo preço de custo e envia direto para o endereço da cliente.</p>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-num">5</div>
+                                <h4>Lucro Seguro</h4>
+                                <p>Você fica com a diferença entre o preço de varejo e o preço de atacado.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABS CONTENT: ORDERS -->
+                <div class="admin-tab-panel" id="adminPanelOrders">
+                    <div class="admin-panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <h2>Pedidos Recebidos</h2>
+                            <p>Gerencie os pedidos, copie os dados e processe o envio direto com fornecedores da Shopee.</p>
+                        </div>
+                        <div class="import-orders-box" style="background: var(--bg-surface); padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); border: 1px dashed var(--border-color); display: flex; align-items: center; gap: 1rem;">
+                            <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-secondary);">Importar Pedidos Reais:</span>
+                            <label for="csvFileInput" class="btn-action-sm primary" style="margin: 0; cursor: pointer;">Importar CSV Nuvemshop</label>
+                            <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="importNuvemshopCsv(event)">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID Pedido</th>
+                                    <th>Cliente</th>
+                                    <th>Produto(s)</th>
+                                    <th>Faturamento</th>
+                                    <th>Custo Shopee</th>
+                                    <th>Lucro Est.</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminOrdersTableBody">
+                                <!-- Preenchido dinamicamente pelo JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TABS CONTENT: PRODUCTS -->
+                <div class="admin-tab-panel" id="adminPanelProducts">
+                    <div class="admin-panel-header">
+                        <h2>Gestão de Margem e Preço de Venda</h2>
+                        <p>Gerencie o preço de venda das suas roupas na vitrine e controle sua margem de lucro por peça.</p>
+                    </div>
+
+                    <div class="products-margin-grid" id="adminProductsGrid">
+                        <!-- Gerado dinamicamente -->
+                    </div>
+                </div>
+
+                <!-- TABS CONTENT: TIKTOK CREATIVE -->
+                <div class="admin-tab-panel" id="adminPanelTiktok">
+                    <div class="admin-panel-header">
+                        <h2>Assistente de Criação de Conteúdo (TikTok / Reels)</h2>
+                        <p>Gere roteiros virais, hooks e ideias de posts focados em atrair clientes sem gastar com anúncios.</p>
+                    </div>
+
+                    <div class="creative-assistant-container grid-2">
+                        <div class="assistant-config-card">
+                            <h3>Configurar Vídeo</h3>
+                            <div class="form-group">
+                                <label for="tiktokProductSelect">Escolha o Produto:</label>
+                                <select id="tiktokProductSelect">
+                                    <!-- Opções dinâmicas -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tiktokAngleSelect">Ângulo Criativo / Objetivo:</label>
+                                <select id="tiktokAngleSelect">
+                                    <option value="viral">Viral de Desejo (Foco em Estética / POV)</option>
+                                    <option value="objection">Quebrando Objeções (Foco no Tecido / Ajuste / Transparência)</option>
+                                    <option value="direct">Oferta Direta ("Achados Shopee que valem a pena")</option>
+                                </select>
+                            </div>
+                            <button class="btn-primary col-full" onclick="generateTikTokScript()">Gerar Roteiro Viral</button>
+                        </div>
+
+                        <div class="assistant-result-card">
+                            <h3>Roteiro Gerado</h3>
+                            <div class="script-output" id="tiktokScriptOutput">
+                                <p class="placeholder-text">Selecione o produto, o ângulo e clique em "Gerar Roteiro Viral" para obter a estratégia.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- MODAL DO ASSISTENTE DE PROCESSAMENTO DROPSHIPPING (FULFILLMENT SHOPEE) -->
+        <div class="modal-overlay" id="dropshippingModal" onclick="closeDropshippingModal(event)">
+            <div class="modal-content dropshipping-modal-content">
+                <button class="modal-close" onclick="toggleModal('dropshippingModal', false)">&times;</button>
+                <div class="fulfillment-header">
+                    <h2>Assistente de Dropshipping Nacional (Shopee)</h2>
+                    <span class="fulfillment-subtitle" id="fulfillmentOrderId">Pedido #1001</span>
+                </div>
+
+                <div class="fulfillment-split">
+                    <!-- DADOS DO CLIENTE (PARA COPIAR) -->
+                    <div class="fulfillment-panel client-panel">
+                        <h3>1. Dados de Envio do Cliente</h3>
+                        <p class="panel-desc">Copie os dados abaixo para preencher os campos de entrega da Shopee na hora de pagar o fornecedor.</p>
+                        
+                        <div class="copy-field-group">
+                            <label>Nome do Destinatário</label>
+                            <div class="copy-input-action">
+                                <input type="text" readonly id="fCustName" value="">
+                                <button onclick="copyToClipboard('fCustName', 'Nome copiado!')">Copiar</button>
+                            </div>
+                        </div>
+                        <div class="copy-field-group">
+                            <label>Telefone/WhatsApp</label>
+                            <div class="copy-input-action">
+                                <input type="text" readonly id="fCustPhone" value="">
+                                <button onclick="copyToClipboard('fCustPhone', 'Telefone copiado!')">Copiar</button>
+                            </div>
+                        </div>
+                        <div class="copy-field-group">
+                            <label>CEP</label>
+                            <div class="copy-input-action">
+                                <input type="text" readonly id="fCustCep" value="">
+                                <button onclick="copyToClipboard('fCustCep', 'CEP copiado!')">Copiar</button>
+                            </div>
+                        </div>
+                        <div class="copy-field-group">
+                            <label>Endereço Completo</label>
+                            <textarea readonly id="fCustAddressFull" rows="4"></textarea>
+                            <button class="btn-copy-textarea" onclick="copyToClipboard('fCustAddressFull', 'Endereço completo copiado!')">
+                                Copiar Endereço Completo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- FORNECEDOR DA SHOPEE (SIMULADO) -->
+                    <div class="fulfillment-panel supplier-panel">
+                        <h3>2. Encomendar na Shopee</h3>
+                        <p class="panel-desc">Interface simulada da conta de fornecedor parceiro na Shopee.</p>
+                        
+                        <div class="supplier-item-details">
+                            <div class="supplier-item-img-placeholder" id="fProductImg">
+                                <!-- Imagem colocada por JS -->
+                            </div>
+                            <div class="supplier-info">
+                                <span class="supplier-tag">Fornecedor: Confecções Duna Brás</span>
+                                <h4 id="fProductName">Calça Pantalona Tecido Duna</h4>
+                                <p>Variação Selecionada: <strong id="fProductVariant">M / Bege</strong></p>
+                                <div class="price-comparison">
+                                    <div class="price-box">
+                                        <span>Você cobrou:</span>
+                                        <strong class="cust-price" id="fPriceCharged">R$ 79,90</strong>
+                                    </div>
+                                    <div class="price-box">
+                                        <span>Custo Shopee:</span>
+                                        <strong class="supplier-price" id="fCostSupplier">R$ 28,50</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dropshipping-options-box">
+                            <div class="option-row">
+                                <input type="checkbox" id="chkNoInvoice" checked disabled>
+                                <label for="chkNoInvoice">
+                                    <strong>Sem Nota Fiscal Comercial / Modo Presente</strong>
+                                    <span class="subtext">O fornecedor enviará o produto sem exibir o valor de custo para a cliente.</span>
+                                </label>
+                            </div>
+                            <div class="option-row">
+                                <input type="checkbox" id="chkCustomTag" checked disabled>
+                                <label for="chkCustomTag">
+                                    <strong>Dropshipping Tag Habilitada</strong>
+                                    <span class="subtext">Identifica o envio no pacote como "Parceiro Envio Rápido".</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="fulfillment-action-footer">
+                            <div class="expected-net-profit">
+                                <span>Lucro Líquido desta Operação:</span>
+                                <strong id="fNetProfit">R$ 51,40</strong>
+                            </div>
+                            <button class="btn-success-action" onclick="executeFulfillment()">
+                                Pagar Fornecedor Shopee e Enviar (R$ <span id="fCostSupplierBtn">28,50</span>)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script da Aplicação -->
+    <script src="app.js"></script>
+</body>
+</html>
