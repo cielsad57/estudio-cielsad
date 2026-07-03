@@ -19,7 +19,8 @@ const INITIAL_PRODUCTS = [
         ],
         rating: 4.9,
         reviewsCount: 142,
-        tag: "Mais Vendido"
+        tag: "Mais Vendido",
+        supplierLink: "https://shopee.com.br/search?keyword=calca%20pantalona%20duna"
     },
     {
         id: "blazer_slim",
@@ -37,7 +38,8 @@ const INITIAL_PRODUCTS = [
         ],
         rating: 4.8,
         reviewsCount: 98,
-        tag: "Exclusivo"
+        tag: "Exclusivo",
+        supplierLink: "https://shopee.com.br/search?keyword=blazer%20feminino%20slim"
     },
     {
         id: "colete_alfaiataria",
@@ -55,7 +57,8 @@ const INITIAL_PRODUCTS = [
         ],
         rating: 4.7,
         reviewsCount: 76,
-        tag: "Tendência"
+        tag: "Tendência",
+        supplierLink: "https://shopee.com.br/search?keyword=colete%20alfaiataria%20feminino"
     }
 ];
 
@@ -149,6 +152,23 @@ const INITIAL_ORDERS = [
     }
 ];
 
+// Depoimentos realistas para Prova Social
+const PRODUCT_REVIEWS = {
+    "calca_pantalona": [
+        { name: "Alessandra M.", text: "Gente, a calça é perfeita! O tecido Duna realmente não amassa. Comprei tamanho M e o caimento ficou lindo, não fica transparente no corpo.", date: "15/06/2026", stars: 5 },
+        { name: "Juliana R.", text: "Veste muito bem e o elástico na cintura dá um conforto maravilhoso. Com certeza vou comprar outras cores. Minha melhor compra do ano!", date: "22/06/2026", stars: 5 },
+        { name: "Carla S.", text: "Ótima qualidade e acabamento impecável. O tecido é super leve e fluido, perfeito para os dias mais quentes de trabalho.", date: "28/06/2026", stars: 4 }
+    ],
+    "blazer_slim": [
+        { name: "Mariana T.", text: "O blazer tem um corte maravilhoso, fica bem acinturado. Os botões encapados dão um toque super elegante. Amei a peça!", date: "18/06/2026", stars: 5 },
+        { name: "Patrícia P.", text: "Qualidade de alfaiataria de shopping por um preço muito menor. A estrutura nos ombros é perfeita. Recomendo de olhos fechados.", date: "25/06/2026", stars: 5 }
+    ],
+    "colete_alfaiataria": [
+        { name: "Fernanda G.", text: "Uso como blusa única e fica chiquérrimo! Os botões têm ótimo acabamento e o tecido é encorpado de verdade.", date: "20/06/2026", stars: 5 },
+        { name: "Camila V.", text: "Tecido excelente. Comprei a cor Bege e combina com tudo no meu armário. Chegou rápido.", date: "27/06/2026", stars: 4 }
+    ]
+};
+
 // Nomes aleatórios para geração de vendas simuladas
 const RANDOM_NAMES = ["Gabriela Santos", "Beatriz Oliveira", "Carolina Rocha", "Camila Lima", "Isabella Martins", "Fernanda Souza", "Larissa Ferreira", "Amanda Alves", "Vanessa Pereira", "Luana Gomes"];
 const RANDOM_CITIES = ["São Paulo - SP", "Rio de Janeiro - RJ", "Belo Horizonte - MG", "Porto Alegre - RS", "Curitiba - PR", "Salvador - BA", "Fortaleza - CE", "Brasília - DF", "Goiânia - GO", "Campinas - SP"];
@@ -163,12 +183,18 @@ let state = {
     orders: JSON.parse(localStorage.getItem("se_orders")) || INITIAL_ORDERS,
     cart: JSON.parse(localStorage.getItem("se_cart")) || [],
     visits: parseInt(localStorage.getItem("se_visits")) || 428,
+    abandonedCarts: JSON.parse(localStorage.getItem("se_abandoned")) || [],
+    coupons: JSON.parse(localStorage.getItem("se_coupons")) || [
+        { code: "BEMVINDA10", type: "percent", value: 10 },
+        { code: "FRETEGRATIS", type: "shipping", value: 0 }
+    ],
     activeView: "client", // 'client' | 'admin'
-    activeAdminTab: "dashboard", // 'dashboard' | 'orders' | 'products' | 'tiktok'
+    activeAdminTab: "dashboard", // 'dashboard' | 'orders' | 'abandoned' | 'products' | 'coupons' | 'tiktok'
     selectedCheckoutItems: [],
     selectedCheckoutShipping: 0,
     activePaymentMethod: "pix", // 'pix' | 'card'
-    selectedFulfillmentOrderId: null
+    selectedFulfillmentOrderId: null,
+    appliedCoupon: null
 };
 
 // Salvar no localStorage
@@ -177,6 +203,8 @@ function saveState() {
     localStorage.setItem("se_orders", JSON.stringify(state.orders));
     localStorage.setItem("se_cart", JSON.stringify(state.cart));
     localStorage.setItem("se_visits", state.visits);
+    localStorage.setItem("se_abandoned", JSON.stringify(state.abandonedCarts));
+    localStorage.setItem("se_coupons", JSON.stringify(state.coupons));
 }
 
 // Inicializar elementos do DOM ao carregar a página
@@ -204,6 +232,21 @@ window.addEventListener("DOMContentLoaded", () => {
     updateAdminKPIs();
     populateTiktokDropdowns();
     updatePendingBadge();
+    updateAbandonedBadge();
+
+    // Aplicar automaticamente cupom vindo da URL (ex: ?coupon=BEMVINDA10)
+    const couponFromUrl = urlParams.get('coupon');
+    if (couponFromUrl) {
+        const couponObj = state.coupons.find(c => c.code.toUpperCase() === couponFromUrl.toUpperCase());
+        if (couponObj) {
+            state.appliedCoupon = couponObj;
+            setTimeout(() => {
+                const input = document.getElementById("couponCodeInput");
+                if (input) input.value = couponFromUrl.toUpperCase();
+                applyCouponCode();
+            }, 500);
+        }
+    }
 });
 
 // ==========================================
@@ -264,16 +307,22 @@ function switchAdminTab(tabName) {
     } else if (tabName === 'orders') {
         document.getElementById("adminPanelOrders").classList.add("active");
         renderAdminOrders();
+    } else if (tabName === 'abandoned') {
+        document.getElementById("adminPanelAbandoned").classList.add("active");
+        renderAdminAbandonedCarts();
     } else if (tabName === 'products') {
         document.getElementById("adminPanelProducts").classList.add("active");
         renderAdminProducts();
+    } else if (tabName === 'coupons') {
+        document.getElementById("adminPanelCoupons").classList.add("active");
+        renderAdminCoupons();
     } else if (tabName === 'tiktok') {
         document.getElementById("adminPanelTiktok").classList.add("active");
         populateTiktokDropdowns();
     }
     
     // Marcar item de navegação ativo
-    const activeIndex = ['dashboard', 'orders', 'products', 'tiktok'].indexOf(tabName);
+    const activeIndex = ['dashboard', 'orders', 'abandoned', 'products', 'coupons', 'tiktok'].indexOf(tabName);
     if (activeIndex !== -1) {
         navItems[activeIndex].classList.add("active");
     }
@@ -375,49 +424,86 @@ function openProductModal(productId) {
         `;
     });
 
+    // Depoimentos (Prova Social)
+    let reviewsHtml = "";
+    const reviews = PRODUCT_REVIEWS[productId] || [];
+    reviews.forEach(r => {
+        let starsHtml = "";
+        for(let i=0; i<5; i++) {
+            starsHtml += `<svg class="star-icon" style="width:10px; height:10px; fill:${i < r.stars ? 'var(--accent-gold)' : 'var(--border-color)'}" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+        }
+        const avatarLetter = r.name.charAt(0);
+        reviewsHtml += `
+            <div class="review-item">
+                <div class="review-header">
+                    <div class="reviewer-info">
+                        <div class="reviewer-avatar">${avatarLetter}</div>
+                        <span class="reviewer-name">${r.name}</span>
+                    </div>
+                    <span class="review-date">${r.date}</span>
+                </div>
+                <div class="product-rating" style="margin-bottom:0.25rem; gap:1px;">${starsHtml}</div>
+                <p class="review-content">${r.text}</p>
+            </div>
+        `;
+    });
+
     content.innerHTML = `
-        <div class="product-modal-gallery">
-            <img src="${product.image}" id="modalProductImage" alt="${product.title}" onerror="this.src='https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=300&auto=format&fit=crop'">
-        </div>
-        <div class="product-modal-info">
-            <h2>${product.title}</h2>
-            <div class="product-rating" style="margin-bottom:1rem;">
-                ${getRatingStarsHtml(product.rating)}
-                <span style="font-size:0.8rem; color:var(--text-muted); margin-left:4px;">(${product.reviewsCount} avaliações reais)</span>
+        <div class="product-modal-grid">
+            <div class="product-modal-gallery">
+                <img src="${product.image}" id="modalProductImage" alt="${product.title}" onerror="this.src='https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=300&auto=format&fit=crop'">
             </div>
-            <div class="retail-price">${formattedPrice}</div>
-            
-            <div class="product-modal-desc">
-                <p>${product.desc}</p>
-                <p><strong>Composição/Tecido:</strong> ${product.fabric}</p>
-                <ul>
-                    <li>Caimento elegante de alfaiataria</li>
-                    <li>Modela a silhueta com suavidade</li>
-                    <li>Excelente costura e acabamento interno</li>
-                </ul>
-            </div>
+            <div class="product-modal-info">
+                <h2>${product.title}</h2>
+                <div class="product-rating" style="margin-bottom:1rem;">
+                    ${getRatingStarsHtml(product.rating)}
+                    <span style="font-size:0.8rem; color:var(--text-muted); margin-left:4px;">(${product.reviewsCount} avaliações reais)</span>
+                </div>
+                <div class="retail-price">${formattedPrice}</div>
+                
+                <div class="product-modal-desc">
+                    <p>${product.desc}</p>
+                    <p><strong>Composição/Tecido:</strong> ${product.fabric}</p>
+                    <ul>
+                        <li>Caimento elegante de alfaiataria</li>
+                        <li>Modela a silhueta com suavidade</li>
+                        <li>Excelente costura e acabamento interno</li>
+                    </ul>
+                </div>
 
-            <!-- Seletores de Variante -->
-            <div class="selection-group">
-                <span class="selection-label">Selecione o Tamanho:</span>
-                <div class="size-options" id="modalSizesGrid">
-                    ${sizesHtml}
+                <!-- Seletores de Variante -->
+                <div class="selection-group">
+                    <span class="selection-label">Selecione o Tamanho:</span>
+                    <div class="size-options" id="modalSizesGrid">
+                        ${sizesHtml}
+                    </div>
+                </div>
+
+                <div class="selection-group">
+                    <span class="selection-label">Selecione a Cor:</span>
+                    <div class="color-options" id="modalColorsGrid">
+                        ${colorsHtml}
+                    </div>
+                </div>
+
+                <!-- Dados Ocultos de Estado da Variante -->
+                <input type="hidden" id="selectedModalSizeValue" value="${product.sizes[0]}">
+                <input type="hidden" id="selectedModalColorValue" value="${product.colors[0].name}">
+
+                <div class="product-modal-action">
+                    <button class="btn-primary" style="flex-grow:1;" onclick="addModalItemToCart('${product.id}')">Adicionar ao Carrinho</button>
                 </div>
             </div>
 
-            <div class="selection-group">
-                <span class="selection-label">Selecione a Cor:</span>
-                <div class="color-options" id="modalColorsGrid">
-                    ${colorsHtml}
+            <!-- Prova Social no modal -->
+            <div class="product-reviews-container">
+                <h3>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-gold);"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                    Opiniões das Clientes (${reviews.length})
+                </h3>
+                <div class="reviews-list">
+                    ${reviewsHtml || '<p style="color:var(--text-muted); font-size:0.8rem; text-align:center; padding:1rem;">Nenhuma avaliação para este produto ainda.</p>'}
                 </div>
-            </div>
-
-            <!-- Dados Ocultos de Estado da Variante -->
-            <input type="hidden" id="selectedModalSizeValue" value="${product.sizes[0]}">
-            <input type="hidden" id="selectedModalColorValue" value="${product.colors[0].name}">
-
-            <div class="product-modal-action">
-                <button class="btn-primary" style="flex-grow:1;" onclick="addModalItemToCart('${product.id}')">Adicionar ao Carrinho</button>
             </div>
         </div>
     `;
@@ -636,7 +722,20 @@ function calculateShipping() {
 
 function updateCartTotals(subtotal) {
     const shipping = state.selectedCheckoutShipping;
-    const total = subtotal + shipping;
+    
+    // Calcular desconto de cupom se houver
+    let discount = 0;
+    if (state.appliedCoupon) {
+        if (state.appliedCoupon.type === "percent") {
+            discount = subtotal * (state.appliedCoupon.value / 100);
+        } else if (state.appliedCoupon.type === "fixed") {
+            discount = state.appliedCoupon.value;
+        } else if (state.appliedCoupon.type === "shipping") {
+            discount = shipping;
+        }
+    }
+
+    const total = Math.max(0, subtotal + shipping - discount);
     
     document.getElementById("cartTotal").innerText = formatCurrency(total);
 }
@@ -684,6 +783,9 @@ function handleCheckoutStep1(e) {
         alert("Insira um CEP válido para calcular a entrega.");
         return;
     }
+
+    // Salvar como carrinho abandonado antes de prosseguir
+    saveAbandonedCart();
 
     // Avançar para pagamento
     document.getElementById("checkoutStep1").classList.remove("active");
@@ -747,9 +849,31 @@ function completePurchase(paymentMethodUsed) {
     const complement = document.getElementById("custComplement").value;
 
     const subtotal = state.selectedCheckoutItems.reduce((total, item) => total + (item.price * item.qty), 0);
-    const totalOrderValue = subtotal + state.selectedCheckoutShipping;
+    
+    // Calcular desconto de cupom
+    let discount = 0;
+    if (state.appliedCoupon) {
+        if (state.appliedCoupon.type === "percent") {
+            discount = subtotal * (state.appliedCoupon.value / 100);
+        } else if (state.appliedCoupon.type === "fixed") {
+            discount = state.appliedCoupon.value;
+        } else if (state.appliedCoupon.type === "shipping") {
+            discount = state.selectedCheckoutShipping;
+        }
+    }
 
+    const totalOrderValue = Math.max(0, subtotal + state.selectedCheckoutShipping - discount);
     const orderId = state.orders.length > 0 ? state.orders[state.orders.length - 1].id + 1 : 1001;
+
+    // Criar objeto do pedido rateando desconto
+    const finalItems = state.selectedCheckoutItems.map(item => {
+        const itemShare = (item.price * item.qty) / subtotal;
+        const itemDiscount = discount * itemShare;
+        return {
+            ...item,
+            price: parseFloat((item.price - (itemDiscount / item.qty)).toFixed(2))
+        };
+    });
 
     // Criar objeto do pedido
     const newOrder = {
@@ -764,22 +888,35 @@ function completePurchase(paymentMethodUsed) {
             address: `${street}, ${number}`,
             complement
         },
-        items: state.selectedCheckoutItems,
-        shipping: state.selectedCheckoutShipping,
+        items: finalItems,
+        shipping: Math.max(0, state.selectedCheckoutShipping - (state.appliedCoupon?.type === "shipping" ? discount : 0)),
         total: totalOrderValue,
         paymentMethod: paymentMethodUsed,
         status: "Pendente",
-        trackingCode: ""
+        trackingCode: "",
+        couponApplied: state.appliedCoupon ? state.appliedCoupon.code : null
     };
 
     // Adicionar pedido
     state.orders.push(newOrder);
     
-    // Esvaziar carrinho
+    // Remover dos carrinhos abandonados
+    state.abandonedCarts = state.abandonedCarts.filter(c => c.email.toLowerCase() !== email.toLowerCase());
+
+    // Esvaziar carrinho e resetar cupom
     state.cart = [];
     state.selectedCheckoutShipping = 0;
+    state.appliedCoupon = null;
+
+    // Limpar campos de cupom na UI
+    const cpInput = document.getElementById("couponCodeInput");
+    if (cpInput) cpInput.value = "";
+    const cpMsg = document.getElementById("couponDiscountMsg");
+    if (cpMsg) cpMsg.innerText = "";
+
     saveState();
     updateCartCount();
+    updateAbandonedBadge();
 
     // Exibir na tela de sucesso
     document.getElementById("successTotalValue").innerText = formatCurrency(totalOrderValue);
@@ -997,6 +1134,13 @@ function openDropshippingModal(orderId) {
     const profit = (item.price * item.qty) - supplierCostTotal;
     document.getElementById("fNetProfit").innerText = formatCurrency(profit);
 
+    // Link do Fornecedor na Shopee
+    const shopeeLink = (product && product.supplierLink) ? product.supplierLink : `https://shopee.com.br/search?keyword=${encodeURIComponent(item.title)}`;
+    const linkEl = document.getElementById("fSupplierLink");
+    if (linkEl) {
+        linkEl.href = shopeeLink;
+    }
+
     // Imagem do fornecedor
     document.getElementById("fProductImg").innerHTML = `<img src="${item.image}" alt="${item.title}" style="width:100%; height:100%; object-fit:cover;">`;
 
@@ -1054,7 +1198,7 @@ function renderAdminProducts() {
         const card = document.createElement("div");
         card.className = "margin-card";
         card.innerHTML = `
-            <div class="margin-card-header">
+            <div class="margin-card-header" style="margin-bottom:0.5rem;">
                 <div class="margin-card-img">
                     <img src="${p.image}" alt="${p.title}">
                 </div>
@@ -1063,7 +1207,14 @@ function renderAdminProducts() {
                     <span>ID: ${p.id}</span>
                 </div>
             </div>
-            <div class="margin-stats">
+            
+            <!-- Botão de Upload da Imagem do Computador -->
+            <div class="upload-photo-btn-wrapper">
+                <button class="upload-photo-btn">Carregar Foto do PC 📷</button>
+                <input type="file" accept="image/*" onchange="uploadProductImage(event, '${p.id}')">
+            </div>
+
+            <div class="margin-stats" style="margin-top: 0.75rem;">
                 <div class="margin-stat-box">
                     <span>Custo Shopee</span>
                     <strong style="color:var(--text-secondary);">${formatCurrency(p.supplierCost)}</strong>
@@ -1077,9 +1228,15 @@ function renderAdminProducts() {
                     <strong style="color:var(--success);">${formatCurrency(currentMarginValue)} (${currentMarginPct}%)</strong>
                 </div>
             </div>
-            <div class="margin-edit-form">
+            
+            <div class="margin-edit-form" style="margin-top:0.75rem; gap:0.5rem;">
                 <input type="number" step="0.01" id="inputPrice-${p.id}" value="${p.retailPrice}" placeholder="Novo Preço (R$)">
-                <button onclick="updateProductPrice('${p.id}')">Atualizar Preço</button>
+                <button onclick="updateProductPrice('${p.id}')">Salvar Preço</button>
+            </div>
+            
+            <div class="form-group" style="margin-top: 0.75rem;">
+                <label style="font-size:0.7rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom: 2px;">Link do Fornecedor Shopee:</label>
+                <input type="text" id="inputLink-${p.id}" value="${p.supplierLink || ''}" placeholder="Link do produto na Shopee" style="font-size: 0.8rem; padding: 0.4rem; width:100%; border:1px solid var(--border-color); border-radius:var(--radius-sm);" onchange="saveProductSupplierLink('${p.id}', this.value)">
             </div>
         `;
         grid.appendChild(card);
@@ -1478,3 +1635,310 @@ function importNuvemshopCsv(event) {
 function formatCurrency(value) {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 }
+
+// ==========================================
+// EXPANSÃO PREMIUM: MAPEAR SHOPEE, UPLOADS E CUPONS
+// ==========================================
+
+function saveProductSupplierLink(productId, value) {
+    const index = state.products.findIndex(p => p.id === productId);
+    if (index === -1) return;
+    state.products[index].supplierLink = value;
+    saveState();
+    showToast("Link do fornecedor Shopee atualizado!");
+}
+
+function uploadProductImage(event, productId) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const base64Image = e.target.result;
+        const index = state.products.findIndex(p => p.id === productId);
+        if (index === -1) return;
+
+        state.products[index].image = base64Image;
+        saveState();
+        
+        renderAdminProducts();
+        renderStorefront();
+        showToast("Imagem do produto atualizada com sucesso!");
+    };
+    reader.readAsDataURL(file);
+}
+
+// ==========================================
+// EXPANSÃO PREMIUM: CARRINHOS ABANDONADOS
+// ==========================================
+
+function saveAbandonedCart() {
+    const name = document.getElementById("custName").value.trim();
+    const email = document.getElementById("custEmail").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const cep = document.getElementById("custCep").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+    const num = document.getElementById("custNumber").value.trim();
+    const comp = document.getElementById("custComplement").value.trim();
+    const city = document.getElementById("custCity").value.trim();
+    
+    if (!name || !phone || !email) return;
+
+    const items = state.selectedCheckoutItems;
+    if (!items || items.length === 0) return;
+
+    const subtotal = items.reduce((acc, item) => acc + (item.price * item.qty), 0);
+    const shipping = state.selectedCheckoutShipping;
+    
+    // Calcular desconto se houver cupom
+    let discount = 0;
+    if (state.appliedCoupon) {
+        if (state.appliedCoupon.type === "percent") {
+            discount = subtotal * (state.appliedCoupon.value / 100);
+        } else if (state.appliedCoupon.type === "fixed") {
+            discount = state.appliedCoupon.value;
+        } else if (state.appliedCoupon.type === "shipping") {
+            discount = shipping;
+        }
+    }
+    const finalTotal = Math.max(0, subtotal + shipping - discount);
+
+    // Formatar nomes dos itens
+    const itemsText = items.map(i => {
+        const prod = state.products.find(p => p.id === i.productId);
+        const nameShort = prod ? prod.title.split(' ')[0] : 'Roupa';
+        return `${i.qty}x ${nameShort} (${i.size}/${i.color})`;
+    }).join(", ");
+
+    const idx = state.abandonedCarts.findIndex(c => c.email.toLowerCase() === email.toLowerCase());
+    const cartEntry = {
+        id: idx !== -1 ? state.abandonedCarts[idx].id : Date.now(),
+        date: new Date().toISOString(),
+        name,
+        email,
+        phone,
+        itemsText,
+        total: finalTotal,
+        addressFull: `${address}, ${num} ${comp ? '- ' + comp : ''} (${cep})`
+    };
+
+    if (idx !== -1) {
+        state.abandonedCarts[idx] = cartEntry;
+    } else {
+        state.abandonedCarts.push(cartEntry);
+    }
+
+    saveState();
+    updateAbandonedBadge();
+}
+
+function updateAbandonedBadge() {
+    const badge = document.getElementById("abandonedTabBadge");
+    if (!badge) return;
+    const count = state.abandonedCarts.length;
+    if (count > 0) {
+        badge.innerText = count;
+        badge.style.display = "inline-block";
+    } else {
+        badge.style.display = "none";
+    }
+}
+
+function renderAdminAbandonedCarts() {
+    const tbody = document.getElementById("adminAbandonedTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+
+    if (state.abandonedCarts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">Nenhum carrinho abandonado registrado.</td></tr>`;
+        return;
+    }
+
+    const sorted = [...state.abandonedCarts].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    sorted.forEach(c => {
+        const dateStr = new Date(c.date).toLocaleString('pt-BR');
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${dateStr}</td>
+            <td>
+                <strong>${c.name}</strong><br>
+                <span style="font-size:0.75rem; color:var(--text-muted);">${c.email}</span>
+            </td>
+            <td>${c.phone}</td>
+            <td style="font-size:0.8rem; max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${c.itemsText}">${c.itemsText}</td>
+            <td>${formatCurrency(c.total)}</td>
+            <td>
+                <button class="btn-action-sm success" onclick="recoverAbandonedCart('${c.phone}', '${c.name}', '${c.itemsText}')" style="display:inline-flex; align-items:center; gap:0.25rem;">
+                    Recuperar Whats 💬
+                </button>
+                <button class="btn-action-sm danger" onclick="deleteAbandonedCart(${c.id})" style="margin-left:0.25rem;">Excluir</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function recoverAbandonedCart(phone, name, itemsText) {
+    const cleanPhone = phone.replace(/\D/g, "");
+    const formattedPhone = cleanPhone.startsWith("55") ? cleanPhone : "55" + cleanPhone;
+
+    const msg = `Olá ${name}! Tudo bem? 🌸
+
+Aqui é da equipe do Estúdio Cielsad. Vimos que você se interessou pelas nossas peças:
+🛍️ *${itemsText}*
+
+Mas acabou não concluindo seu pedido. 
+
+Separamos o seu carrinho com muito carinho e geramos um cupom especial de *10% de desconto* exclusivo para você finalizar agora:
+Código do Cupom: *BEMVINDA10*
+
+Clique no link abaixo para finalizar com o desconto aplicado automaticamente:
+👉 https://estudio-cielsad.onrender.com/?coupon=BEMVINDA10
+
+Qualquer dúvida sobre tamanhos ou caimento, estou à disposição por aqui! 😘`;
+
+    const url = `https://api.whatsapp.com/send?phone=${formattedPhone}&text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+}
+
+function deleteAbandonedCart(cartId) {
+    state.abandonedCarts = state.abandonedCarts.filter(c => c.id !== cartId);
+    saveState();
+    renderAdminAbandonedCarts();
+    updateAbandonedBadge();
+    showToast("Registro de carrinho abandonado excluído.");
+}
+
+// ==========================================
+// EXPANSÃO PREMIUM: CUPONS DE DESCONTO
+// ==========================================
+
+function applyCouponCode() {
+    const input = document.getElementById("couponCodeInput");
+    const msg = document.getElementById("couponDiscountMsg");
+    if (!input || !msg) return;
+
+    const code = input.value.trim().toUpperCase();
+    if (!code) {
+        msg.innerText = "Digite um código de cupom.";
+        msg.style.color = "var(--danger)";
+        return;
+    }
+
+    const coupon = state.coupons.find(c => c.code.toUpperCase() === code);
+    if (!coupon) {
+        msg.innerText = "Cupom inválido ou expirado.";
+        msg.style.color = "var(--danger)";
+        state.appliedCoupon = null;
+        
+        // Recalcular
+        const subtotal = state.cart.reduce((total, item) => total + (item.price * item.qty), 0);
+        updateCartTotals(subtotal);
+        return;
+    }
+
+    state.appliedCoupon = coupon;
+    
+    // Recalcular subtotal e total
+    const subtotal = state.cart.reduce((total, item) => total + (item.price * item.qty), 0);
+    updateCartTotals(subtotal);
+
+    if (coupon.type === "percent") {
+        msg.innerText = `Cupom ${coupon.code} aplicado: ${coupon.value}% de desconto!`;
+    } else if (coupon.type === "fixed") {
+        msg.innerText = `Cupom ${coupon.code} aplicado: ${formatCurrency(coupon.value)} de desconto!`;
+    } else if (coupon.type === "shipping") {
+        msg.innerText = `Cupom ${coupon.code} aplicado: Frete Grátis!`;
+    }
+    msg.style.color = "var(--success)";
+    showToast(`Cupom ${coupon.code} aplicado!`);
+}
+
+function renderAdminCoupons() {
+    const tbody = document.getElementById("adminCouponsTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+
+    if (state.coupons.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.5rem;">Nenhum cupom ativo registrado.</td></tr>`;
+        return;
+    }
+
+    state.coupons.forEach(c => {
+        let discountDesc = "";
+        let typeDesc = "";
+        if (c.type === "percent") {
+            typeDesc = "Porcentagem";
+            discountDesc = `${c.value}%`;
+        } else if (c.type === "fixed") {
+            typeDesc = "Fixo (R$)";
+            discountDesc = formatCurrency(c.value);
+        } else if (c.type === "shipping") {
+            typeDesc = "Frete Grátis";
+            discountDesc = "Isento";
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><strong>${c.code}</strong></td>
+            <td>${typeDesc}</td>
+            <td>${discountDesc}</td>
+            <td>
+                <button class="btn-delete-coupon" onclick="deleteCoupon('${c.code}')" style="background:none; border:none; cursor:pointer;">Excluir</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function toggleCouponValueInput() {
+    const type = document.getElementById("couponType").value;
+    const valueGroup = document.getElementById("couponValueGroup");
+    const valInput = document.getElementById("couponValue");
+    
+    if (type === "shipping") {
+        valueGroup.style.display = "none";
+        valInput.required = false;
+        valInput.value = "0";
+    } else {
+        valueGroup.style.display = "block";
+        valInput.required = true;
+        valInput.value = "";
+    }
+}
+
+function handleCreateCoupon(e) {
+    e.preventDefault();
+    const code = document.getElementById("couponCode").value.trim().toUpperCase();
+    const type = document.getElementById("couponType").value;
+    const value = parseFloat(document.getElementById("couponValue").value) || 0;
+
+    if (!code) {
+        alert("Insira um código de cupom.");
+        return;
+    }
+
+    // Verificar se já existe
+    if (state.coupons.some(c => c.code === code)) {
+        alert("Já existe um cupom ativo com este código!");
+        return;
+    }
+
+    const newCoupon = { code, type, value };
+    state.coupons.push(newCoupon);
+    saveState();
+
+    renderAdminCoupons();
+    document.getElementById("formCreateCoupon").reset();
+    toggleCouponValueInput();
+    showToast(`Cupom ${code} criado com sucesso!`);
+}
+
+function deleteCoupon(code) {
+    state.coupons = state.coupons.filter(c => c.code !== code);
+    saveState();
+    renderAdminCoupons();
+    showToast(`Cupom ${code} excluído.`);
+}
+

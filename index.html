@@ -181,6 +181,14 @@
                     </div>
                     <span id="shippingValueResult" class="shipping-value-msg"></span>
                 </div>
+                <div class="coupon-input-box">
+                    <label for="couponCodeInput">Possui Cupom?</label>
+                    <div class="shipping-input-group">
+                        <input type="text" id="couponCodeInput" placeholder="EX: BEMVINDA10" style="text-transform: uppercase;">
+                        <button class="btn-calc" onclick="applyCouponCode()">Aplicar</button>
+                    </div>
+                    <span id="couponDiscountMsg" class="shipping-value-msg"></span>
+                </div>
                 <div class="cart-summary-line total">
                     <span>Total</span>
                     <span id="cartTotal">R$ 0,00</span>
@@ -370,9 +378,18 @@
                         Pedidos Recebidos
                         <span class="badge badge-danger" id="ordersTabBadge" style="display: none;">0</span>
                     </button>
+                    <button class="admin-nav-item" id="navItemAbandoned" onclick="switchAdminTab('abandoned')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        Carrinhos Abandonados
+                        <span class="badge badge-warning" id="abandonedTabBadge" style="display: none;">0</span>
+                    </button>
                     <button class="admin-nav-item" onclick="switchAdminTab('products')">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                        Margens de Lucro
+                        Gestão de Roupas
+                    </button>
+                    <button class="admin-nav-item" onclick="switchAdminTab('coupons')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                        Configurar Cupons
                     </button>
                     <button class="admin-nav-item" onclick="switchAdminTab('tiktok')">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path><path d="M15 8a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M15 2v10a4 4 0 0 1-4 4H9"></path></svg>
@@ -606,6 +623,86 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- TABS CONTENT: ABANDONED CARTS -->
+                <div class="admin-tab-panel" id="adminPanelAbandoned">
+                    <div class="admin-panel-header">
+                        <h2>Carrinhos Abandonados</h2>
+                        <p>Acompanhe clientes que iniciaram o checkout, mas desistiram antes de pagar. Envie mensagens para recuperar a venda.</p>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Data / Hora</th>
+                                    <th>Cliente</th>
+                                    <th>WhatsApp</th>
+                                    <th>Itens no Carrinho</th>
+                                    <th>Total Bruto</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminAbandonedTableBody">
+                                <!-- Gerado via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TABS CONTENT: COUPONS -->
+                <div class="admin-tab-panel" id="adminPanelCoupons">
+                    <div class="admin-panel-header">
+                        <h2>Configurar Cupons de Desconto</h2>
+                        <p>Crie cupons de desconto fixo, por porcentagem ou de frete grátis.</p>
+                    </div>
+
+                    <div class="admin-coupons-split">
+                        <!-- Formulário de criação -->
+                        <div class="coupon-form-card">
+                            <h3>Criar Novo Cupom</h3>
+                            <form id="formCreateCoupon" onsubmit="handleCreateCoupon(event)" style="margin-top: 1rem;">
+                                <div class="form-group">
+                                    <label for="couponCode">Código do Cupom *</label>
+                                    <input type="text" id="couponCode" required placeholder="EX: BEMVINDA10" style="text-transform: uppercase;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="couponType">Tipo de Desconto *</label>
+                                    <select id="couponType" required onchange="toggleCouponValueInput()">
+                                        <option value="percent">Porcentagem (%)</option>
+                                        <option value="fixed">Valor Fixo (R$)</option>
+                                        <option value="shipping">Frete Grátis</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="couponValueGroup">
+                                    <label for="couponValue">Valor do Desconto *</label>
+                                    <input type="number" step="0.01" id="couponValue" required placeholder="Ex: 10">
+                                </div>
+                                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.2rem;">Criar Cupom</button>
+                            </form>
+                        </div>
+
+                        <!-- Lista de cupons -->
+                        <div class="coupon-list-card">
+                            <h3>Cupons Ativos</h3>
+                            <div class="table-container" style="margin-top: 1rem; border: none; box-shadow: none;">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Cupom</th>
+                                            <th>Tipo</th>
+                                            <th>Desconto</th>
+                                            <th>Ação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminCouponsTableBody">
+                                        <!-- Gerado via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </section>
         </div>
 
@@ -675,6 +772,11 @@
                                     <div class="price-box">
                                         <span>Custo Shopee:</span>
                                         <strong class="supplier-price" id="fCostSupplier">R$ 28,50</strong>
+                                    </div>
+                                    <div class="price-box" style="justify-content: flex-end; align-items: flex-end; flex-grow: 1;">
+                                        <a href="#" id="fSupplierLink" target="_blank" class="btn-action-sm primary" style="font-size: 0.75rem; text-decoration: none; padding: 0.4rem 0.8rem; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                            Abrir Fornecedor ↗
+                                        </a>
                                     </div>
                                 </div>
                             </div>
