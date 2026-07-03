@@ -1677,7 +1677,7 @@ function saveAbandonedCart() {
     const email = document.getElementById("custEmail").value.trim();
     const phone = document.getElementById("custPhone").value.trim();
     const cep = document.getElementById("custCep").value.trim();
-    const address = document.getElementById("custAddress").value.trim();
+    const address = document.getElementById("custStreet").value.trim();
     const num = document.getElementById("custNumber").value.trim();
     const comp = document.getElementById("custComplement").value.trim();
     const city = document.getElementById("custCity").value.trim();
