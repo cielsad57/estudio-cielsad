@@ -1200,21 +1200,30 @@ function renderAdminProducts() {
         card.innerHTML = `
             <div class="margin-card-header" style="margin-bottom:0.5rem;">
                 <div class="margin-card-img">
-                    <img src="${p.image}" alt="${p.title}">
+                    <img src="${p.image}" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=200&auto=format&fit=crop'">
                 </div>
                 <div class="margin-card-header-info">
-                    <h3>${p.title.split(' ')[0]}...</h3>
-                    <span>ID: ${p.id}</span>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">ID: ${p.id}</span>
+                    ${p.tag ? `<span class="product-tag" style="font-size:0.65rem; padding:2px 6px; margin-top:2px; display:inline-block;">${p.tag}</span>` : ''}
                 </div>
             </div>
             
+            <!-- Nome editável -->
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+                <label style="font-size:0.7rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:2px;">Nome da Peça:</label>
+                <div style="display:flex; gap:0.5rem; align-items:center;">
+                    <input type="text" id="inputName-${p.id}" value="${p.title}" style="font-size:0.8rem; padding:0.4rem; flex:1; border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+                    <button onclick="updateProductName('${p.id}')" style="padding:0.4rem 0.6rem; font-size:0.75rem; background:var(--accent-gold); color:var(--dark-charcoal); border:none; border-radius:var(--radius-sm); cursor:pointer; font-weight:600; white-space:nowrap;">✓</button>
+                </div>
+            </div>
+
             <!-- Botão de Upload da Imagem do Computador -->
-            <div class="upload-photo-btn-wrapper">
+            <div class="upload-photo-btn-wrapper" style="margin-bottom:0.5rem;">
                 <button class="upload-photo-btn">Carregar Foto do PC 📷</button>
                 <input type="file" accept="image/*" onchange="uploadProductImage(event, '${p.id}')">
             </div>
 
-            <div class="margin-stats" style="margin-top: 0.75rem;">
+            <div class="margin-stats" style="margin-top: 0.5rem;">
                 <div class="margin-stat-box">
                     <span>Custo Shopee</span>
                     <strong style="color:var(--text-secondary);">${formatCurrency(p.supplierCost)}</strong>
@@ -1229,18 +1238,41 @@ function renderAdminProducts() {
                 </div>
             </div>
             
-            <div class="margin-edit-form" style="margin-top:0.75rem; gap:0.5rem;">
+            <div class="margin-edit-form" style="margin-top:0.5rem; gap:0.5rem;">
                 <input type="number" step="0.01" id="inputPrice-${p.id}" value="${p.retailPrice}" placeholder="Novo Preço (R$)">
                 <button onclick="updateProductPrice('${p.id}')">Salvar Preço</button>
             </div>
             
-            <div class="form-group" style="margin-top: 0.75rem;">
+            <div class="form-group" style="margin-top: 0.5rem;">
                 <label style="font-size:0.7rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom: 2px;">Link do Fornecedor Shopee:</label>
                 <input type="text" id="inputLink-${p.id}" value="${p.supplierLink || ''}" placeholder="Link do produto na Shopee" style="font-size: 0.8rem; padding: 0.4rem; width:100%; border:1px solid var(--border-color); border-radius:var(--radius-sm);" onchange="saveProductSupplierLink('${p.id}', this.value)">
+            </div>
+
+            <!-- Ações do produto -->
+            <div style="display:flex; gap:0.5rem; margin-top:0.75rem; border-top:1px solid var(--border-color); padding-top:0.75rem;">
+                <button onclick="editProduct('${p.id}')" style="flex:1; padding:0.4rem; font-size:0.75rem; background:transparent; border:1px solid var(--accent-gold); color:var(--accent-gold-dark); border-radius:var(--radius-sm); cursor:pointer; font-weight:600;">✏️ Editar Completo</button>
+                <button onclick="deleteProduct('${p.id}')" style="padding:0.4rem 0.7rem; font-size:0.75rem; background:transparent; border:1px solid var(--danger); color:var(--danger); border-radius:var(--radius-sm); cursor:pointer;" title="Remover da loja">🗑️</button>
             </div>
         `;
         grid.appendChild(card);
     });
+}
+
+function updateProductName(productId) {
+    const inputVal = document.getElementById(`inputName-${productId}`).value.trim();
+    if (!inputVal) {
+        alert("O nome da peça não pode ficar em branco.");
+        return;
+    }
+    const index = state.products.findIndex(p => p.id === productId);
+    if (index === -1) return;
+
+    state.products[index].title = inputVal;
+    saveState();
+    renderAdminProducts();
+    renderStorefront();
+    populateTiktokDropdowns();
+    showToast(`Nome atualizado para "${inputVal}"!`);
 }
 
 function updateProductPrice(productId) {
@@ -1267,6 +1299,142 @@ function updateProductPrice(productId) {
     renderAdminProducts();
     showToast(`Preço do produto '${productId}' atualizado para ${formatCurrency(inputVal)}!`);
 }
+
+// ==========================================
+// MODAL ADICIONAR / EDITAR PRODUTO
+// ==========================================
+
+let _addProductImageBase64 = null; // imagem temporária do modal
+
+function openAddProductModal() {
+    _addProductImageBase64 = null;
+    document.getElementById("addProductModalTitle").innerText = "Nova Roupa na Loja";
+    document.getElementById("formAddProduct").reset();
+    document.getElementById("editProductId").value = "";
+    document.getElementById("addProductSizes").value = "P, M, G, GG";
+    
+    const preview = document.getElementById("addProductImgPreview");
+    preview.innerHTML = `<span style="color:var(--text-muted); font-size:0.8rem;">Nenhuma foto selecionada</span>`;
+    
+    toggleModal("addProductModal", true);
+}
+
+function closeAddProductModal(event) {
+    if (event && event.target !== document.getElementById("addProductModal")) return;
+    toggleModal("addProductModal", false);
+}
+
+function previewAddProductImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        _addProductImageBase64 = e.target.result;
+        const preview = document.getElementById("addProductImgPreview");
+        preview.innerHTML = `<img src="${_addProductImageBase64}" style="width:100%; height:100%; object-fit:cover;">`;
+    };
+    reader.readAsDataURL(file);
+}
+
+function handleSaveProduct(e) {
+    e.preventDefault();
+    
+    const editId = document.getElementById("editProductId").value;
+    const title = document.getElementById("addProductTitle").value.trim();
+    const desc = document.getElementById("addProductDesc").value.trim();
+    const fabric = document.getElementById("addProductFabric").value.trim();
+    const price = parseFloat(document.getElementById("addProductPrice").value);
+    const cost = parseFloat(document.getElementById("addProductCost").value);
+    const tag = document.getElementById("addProductTag").value;
+    const sizesRaw = document.getElementById("addProductSizes").value;
+    const supplierLink = document.getElementById("addProductSupplierLink").value.trim();
+
+    const sizes = sizesRaw.split(",").map(s => s.trim()).filter(Boolean);
+    
+    if (editId) {
+        // EDITAR produto existente
+        const index = state.products.findIndex(p => p.id === editId);
+        if (index === -1) return;
+
+        state.products[index].title = title;
+        state.products[index].description = desc;
+        state.products[index].fabric = fabric || state.products[index].fabric;
+        state.products[index].retailPrice = price;
+        state.products[index].supplierCost = cost;
+        state.products[index].tag = tag || null;
+        state.products[index].sizes = sizes;
+        state.products[index].supplierLink = supplierLink;
+        if (_addProductImageBase64) {
+            state.products[index].image = _addProductImageBase64;
+        }
+        showToast(`Peça "${title}" atualizada com sucesso!`);
+    } else {
+        // CRIAR novo produto
+        const defaultImage = _addProductImageBase64 || "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=800&auto=format&fit=crop";
+        const newProduct = {
+            id: "prod_" + Date.now(),
+            title,
+            description: desc,
+            fabric: fabric || "Tecido Premium",
+            retailPrice: price,
+            supplierCost: cost,
+            tag: tag || null,
+            sizes,
+            colors: ["Preto", "Branco"],
+            image: defaultImage,
+            supplierLink: supplierLink || "",
+            rating: 4.9,
+            reviews: 0
+        };
+        state.products.push(newProduct);
+        showToast(`Nova peça "${title}" adicionada à loja!`);
+    }
+
+    saveState();
+    renderAdminProducts();
+    renderStorefront();
+    populateTiktokDropdowns();
+    toggleModal("addProductModal", false);
+}
+
+function editProduct(productId) {
+    const p = state.products.find(prod => prod.id === productId);
+    if (!p) return;
+
+    _addProductImageBase64 = null;
+    document.getElementById("addProductModalTitle").innerText = "Editar Peça: " + p.title;
+    document.getElementById("editProductId").value = p.id;
+    document.getElementById("addProductTitle").value = p.title;
+    document.getElementById("addProductDesc").value = p.description || "";
+    document.getElementById("addProductFabric").value = p.fabric || "";
+    document.getElementById("addProductPrice").value = p.retailPrice;
+    document.getElementById("addProductCost").value = p.supplierCost;
+    document.getElementById("addProductTag").value = p.tag || "";
+    document.getElementById("addProductSizes").value = (p.sizes || []).join(", ");
+    document.getElementById("addProductSupplierLink").value = p.supplierLink || "";
+
+    const preview = document.getElementById("addProductImgPreview");
+    preview.innerHTML = `<img src="${p.image}" style="width:100%; height:100%; object-fit:cover;" onerror="this.parentElement.innerHTML='<span style=color:var(--text-muted);font-size:0.8rem>Imagem atual não disponível</span>'">`;
+    
+    toggleModal("addProductModal", true);
+}
+
+function deleteProduct(productId) {
+    const p = state.products.find(prod => prod.id === productId);
+    if (!p) return;
+    if (!confirm(`Tem certeza que deseja remover "${p.title}" da loja? Esta ação não pode ser desfeita.`)) return;
+
+    state.products = state.products.filter(prod => prod.id !== productId);
+    // Limpar carrinho dos itens deste produto
+    state.cart = state.cart.filter(item => item.productId !== productId);
+    saveState();
+    renderAdminProducts();
+    renderStorefront();
+    updateCartCount();
+    populateTiktokDropdowns();
+    showToast(`"${p.title}" removida da loja.`);
+}
+
 
 // ==========================================
 // PAINEL ADMIN: TIKTOK CREATIVE ASSISTANT

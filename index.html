@@ -578,9 +578,15 @@
 
                 <!-- TABS CONTENT: PRODUCTS -->
                 <div class="admin-tab-panel" id="adminPanelProducts">
-                    <div class="admin-panel-header">
-                        <h2>Gestão de Margem e Preço de Venda</h2>
-                        <p>Gerencie o preço de venda das suas roupas na vitrine e controle sua margem de lucro por peça.</p>
+                    <div class="admin-panel-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+                        <div>
+                            <h2>Gestão de Roupas da Loja</h2>
+                            <p>Adicione novas peças, edite nomes, preços, fotos e links de fornecedor da Shopee.</p>
+                        </div>
+                        <button class="btn-primary" style="white-space:nowrap; flex-shrink:0;" onclick="openAddProductModal()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle; margin-right:0.3rem;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Adicionar Nova Roupa
+                        </button>
                     </div>
 
                     <div class="products-margin-grid" id="adminProductsGrid">
@@ -816,5 +822,90 @@
 
     <!-- Script da Aplicação -->
     <script src="app.js"></script>
+
+    <!-- MODAL: ADICIONAR / EDITAR ROUPA -->
+    <div class="modal-overlay" id="addProductModal" onclick="closeAddProductModal(event)">
+        <div class="modal-content" style="max-width: 600px; width: 95vw; max-height: 90vh; overflow-y: auto;">
+            <button class="modal-close" onclick="toggleModal('addProductModal', false)">&times;</button>
+            <h2 id="addProductModalTitle" style="margin-bottom: 1.5rem; font-size: 1.4rem;">Nova Roupa na Loja</h2>
+
+            <form id="formAddProduct" onsubmit="handleSaveProduct(event)">
+                <!-- Foto -->
+                <div class="form-group">
+                    <label>Foto do Produto</label>
+                    <div id="addProductImgPreview" style="width:100%; height:160px; background:var(--bg-muted); border-radius:var(--radius-sm); overflow:hidden; margin-bottom:0.5rem; display:flex; align-items:center; justify-content:center;">
+                        <span style="color:var(--text-muted); font-size:0.8rem;">Nenhuma foto selecionada</span>
+                    </div>
+                    <div class="upload-photo-btn-wrapper">
+                        <button type="button" class="upload-photo-btn">Carregar Foto do PC 📷</button>
+                        <input type="file" accept="image/*" id="addProductImageInput" onchange="previewAddProductImage(event)">
+                    </div>
+                </div>
+
+                <!-- Nome -->
+                <div class="form-group">
+                    <label for="addProductTitle">Nome da Peça *</label>
+                    <input type="text" id="addProductTitle" required placeholder="Ex: Calça Pantacourt Premium">
+                </div>
+
+                <!-- Descrição -->
+                <div class="form-group">
+                    <label for="addProductDesc">Descrição da Peça *</label>
+                    <textarea id="addProductDesc" required rows="3" placeholder="Descreva o estilo, caimento e diferenciais..."></textarea>
+                </div>
+
+                <!-- Tecido -->
+                <div class="form-group">
+                    <label for="addProductFabric">Composição / Tecido</label>
+                    <input type="text" id="addProductFabric" placeholder="Ex: Viscose Premium com Elastano">
+                </div>
+
+                <!-- Preços em linha -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label for="addProductPrice">Preço de Venda (R$) *</label>
+                        <input type="number" step="0.01" id="addProductPrice" required placeholder="Ex: 89.90">
+                    </div>
+                    <div class="form-group">
+                        <label for="addProductCost">Custo Shopee (R$) *</label>
+                        <input type="number" step="0.01" id="addProductCost" required placeholder="Ex: 28.50">
+                    </div>
+                </div>
+
+                <!-- Tag e Tamanhos -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label for="addProductTag">Etiqueta de Destaque</label>
+                        <select id="addProductTag">
+                            <option value="">Sem etiqueta</option>
+                            <option value="Mais Vendido">Mais Vendido</option>
+                            <option value="Exclusivo">Exclusivo</option>
+                            <option value="Tendência">Tendência</option>
+                            <option value="Lançamento">Lançamento</option>
+                            <option value="Promoção">Promoção</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="addProductSizes">Tamanhos (separados por vírgula)</label>
+                        <input type="text" id="addProductSizes" placeholder="Ex: P, M, G, GG" value="M, G, GG">
+                    </div>
+                </div>
+
+                <!-- Link Shopee -->
+                <div class="form-group">
+                    <label for="addProductSupplierLink">Link do Fornecedor (Shopee)</label>
+                    <input type="text" id="addProductSupplierLink" placeholder="https://shopee.com.br/...">
+                </div>
+
+                <!-- Campo oculto para ID de edição -->
+                <input type="hidden" id="editProductId" value="">
+
+                <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+                    <button type="submit" class="btn-primary" style="flex:1;">Salvar na Loja</button>
+                    <button type="button" class="btn-secondary" onclick="toggleModal('addProductModal', false)" style="flex:0.5; background:transparent; border: 1px solid var(--border-color); color: var(--text-secondary);">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 </html>
